@@ -37,9 +37,9 @@ def fetch(group_id):
         paName = data[fields.index("name")]
         paLabel = data[fields.index("name")].replace(" ", "_").replace("/", "_").replace("-", "_").replace("(", "").replace(")", "")
         pm25 = data[fields.index("pm2.5")]
-        paAqi = float(aqi.to_iaqi(aqi.POLLUTANT_PM25, pm25, algo=aqi.ALGO_EPA))
-        paTemp = float(data[fields.index("temperature")])
-        paHumidity = float(data[fields.index("humidity")])
+        paAqi = float(aqi.to_iaqi(aqi.POLLUTANT_PM25, pm25, algo=aqi.ALGO_EPA)) if pm25 is not None else None
+        paTemp = float(data[fields.index("temperature")]) if data[fields.index("temperature")] is not None else None
+        paHumidity = float(data[fields.index("humidity")]) if data[fields.index("humidity")] is not None else None
         paData.append((paId, paName, paLabel, paAqi, paTemp, paHumidity))
         if DEBUG or datetime.datetime.timestamp(datetime.datetime.now()) - data[fields.index("last_seen")] > 86400:
             print("Sensor id {} last seen at {}"
@@ -90,11 +90,20 @@ def publishMeasurement(client, id, name, label, type, capitalizedType, unit, val
 def publish(client, data):
     paId, paName, paLabel, paAqi, paTemp, paHumidity = data
 
-    publishMeasurement(client, paId, paName, paLabel, "aqi", "AQI", None, paAqi)
+    if (paAqi):
+        publishMeasurement(client, paId, paName, paLabel, "aqi", "AQI", None, paAqi)
+    else:
+        print("No aqi value from " + paName)
 
-    publishMeasurement(client, paId, paName, paLabel, "temperature", "Temperature", "°F", paTemp)
+    if (paTemp):
+        publishMeasurement(client, paId, paName, paLabel, "temperature", "Temperature", "°F", paTemp)
+    else:
+        print("No temperature value from " + paName)
 
-    publishMeasurement(client, paId, paName, paLabel, "humidity", "Humidity", "%", paHumidity)
+    if (paHumidity):
+        publishMeasurement(client, paId, paName, paLabel, "humidity", "Humidity", "%", paHumidity)
+    else:
+        print("No humidity value from " + paName)
 
 
 def fetchAndPublish(client, group_id):
