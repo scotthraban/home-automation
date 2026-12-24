@@ -4,16 +4,18 @@ import traceback
 import json
 import time
 import datetime
+from importlib.metadata import version
 import requests
 import aqi
 import paho.mqtt.client as mqtt
+from paho.mqtt.enums import CallbackAPIVersion
 
 CONNECTED = False
 DEBUG = False
 
-def onConnect(client, userdata, flags, rc):
+def onConnect(client, userdata, flags, reason_code, properties):
     global CONNECTED
-    CONNECTED = True
+    CONNECTED = reason_code == 0
 
 
 def fetch(group_id):
@@ -111,6 +113,8 @@ def fetchAndPublish(client, group_id):
         try:
             datas = fetch(group_id)
         except requests.ConnectTimeout:
+            # Retry, but after a pause, to give the server or network a chance to recover
+            time.sleep(float(os.getenv("PURPLE_AIR_CONNECTION_RETRY_INTERVAL", "5.0")))
             print("Timeout error for group id " + group_id + ", retrying...")
             datas = fetch(group_id)
 
@@ -130,13 +134,20 @@ def fetchAndPublishAll(client):
         fetchAndPublish(client, group_id)
 
 try:
+    print("Package versions:")
+    print(f"requests: {version('requests')}")
+    print(f"python-aqi: {version('python-aqi')}")
+    print(f"paho-mqtt: {version('paho-mqtt')}")
 
     if (os.getenv("DEBUG")):
         DEBUG = True
 
     client = None
     if not DEBUG:
-        client = mqtt.Client(client_id="purple-air-to-openhab")
+        client = mqtt.Client(
+            callback_api_version=CallbackAPIVersion.VERSION2,
+            client_id="purple-air-to-openhab",
+        )
         client.username_pw_set(os.getenv("PURPLE_AIR_MQTT_USERNAME"), os.getenv("PURPLE_AIR_MQTT_PASSWORD"))
 
         client.on_connect = onConnect

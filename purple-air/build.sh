@@ -1,7 +1,9 @@
 #!/bin/bash
 
+podman login dhi.io
+
 APPLICATION=purple-air
-VERSION=1.6
+VERSION=2.0
 PLATFORMS=linux/amd64
 REGISTRY=docker-registry.hraban.com
 
