@@ -7,7 +7,7 @@ FROM dhi.io/python:3.15-alpine-dev AS build-stage
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/purple-air/venv/bin:$PATH" \
-    PURPLE_AIR_CONNECTION_RETRY_INTERVAL=5.0
+    PURPLE_AIR_RETRY_INTERVAL=5.0
 
 # Required runtime secrets from environment variables:
 # - PURPLE_AIR_MQTT_USERNAME
@@ -27,7 +27,7 @@ FROM dhi.io/python:3.15-alpine AS runtime-stage
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/purple-air/venv/bin:$PATH" \
-    PURPLE_AIR_CONNECTION_RETRY_INTERVAL=5.0
+    PURPLE_AIR_RETRY_INTERVAL=5.0
 
 # Required runtime secrets from environment variables:
 # - PURPLE_AIR_MQTT_USERNAME

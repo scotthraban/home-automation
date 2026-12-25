@@ -112,10 +112,10 @@ def fetchAndPublish(client, group_id):
     try:
         try:
             datas = fetch(group_id)
-        except requests.ConnectTimeout:
+        except requests.exceptions.Timeout:
             # Retry, but after a pause, to give the server or network a chance to recover
-            time.sleep(float(os.getenv("PURPLE_AIR_CONNECTION_RETRY_INTERVAL", "5.0")))
             print("Timeout error for group id " + group_id + ", retrying...")
+            time.sleep(float(os.getenv("PURPLE_AIR_RETRY_INTERVAL", "5.0")))
             datas = fetch(group_id)
 
         for data in datas:

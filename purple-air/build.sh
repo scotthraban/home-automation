@@ -3,7 +3,7 @@
 podman login dhi.io
 
 APPLICATION=purple-air
-VERSION=2.0
+VERSION=2.1
 PLATFORMS=linux/amd64
 REGISTRY=docker-registry.hraban.com
 
